@@ -3,7 +3,7 @@ import { createOrder, findOrder } from "./orders.js";
 import { takePayment } from "./payments.js";
 import { handleEvent, isSigned } from "./webhooks.js";
 
-const view = (order) => ({ id: order.id, status: order.status, amount_cents: order.amount_cents });
+const view = (order) => ({ id: order.id, status: order.status, amount_cents: order.amount_cents, created_at: order.created_at });
 
 function problemWith({ email, amount_cents: amount, card_token: token }) {
   if (typeof email !== "string" || !email.includes("@")) return "email is missing";

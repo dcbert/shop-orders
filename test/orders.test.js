@@ -5,7 +5,7 @@ import { startShop } from "./support/shop.js";
 test("an order with a good card is paid", async (t) => {
   const shop = await startShop(t);
   const order = await shop.order();
-  assert.deepEqual(order, { id: 1, status: "paid", amount_cents: 2450 });
+  assert.deepEqual(order, { id: 1, status: "paid", amount_cents: 2450, created_at: "2026-03-02T09:00:00.000Z" });
   assert.equal(shop.provider.payments.length, 1);
   assert.equal(shop.provider.payments[0].amount, 2450);
 });
@@ -20,6 +20,13 @@ test("an order can be read again", async (t) => {
   const shop = await startShop(t);
   const order = await shop.order();
   assert.deepEqual((await shop.call("GET", `/orders/${order.id}`)).body, order);
+});
+
+test("an order keeps the time when it was created", async (t) => {
+  const shop = await startShop(t);
+  const order = await shop.order();
+  shop.pass({ hours: 2 });
+  assert.equal((await shop.call("GET", `/orders/${order.id}`)).body.created_at, "2026-03-02T09:00:00.000Z");
 });
 
 test("an order that does not exist is a 404", async (t) => {
